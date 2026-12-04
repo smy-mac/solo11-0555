@@ -1,0 +1,117 @@
+[
+  {
+    "action": "create",
+    "scene": "drive-example",
+    "event": "create",
+    "expected_revision": 0,
+    "input": {
+      "profile": {
+        "A": {
+          "low": {
+            "r": 1,
+            "d": 0
+          },
+          "high": {
+            "r": 1,
+            "d": 0
+          }
+        },
+        "B": {
+          "low": {
+            "r": 0,
+            "d": 0
+          },
+          "high": {
+            "r": 0,
+            "d": 0
+          }
+        }
+      }
+    },
+    "mode": "drive",
+    "version": 1,
+    "N": 3
+  },
+  {
+    "action": "tick",
+    "scene": "drive-example",
+    "event": "t0",
+    "expected_revision": 0,
+    "tick": 0,
+    "input": {
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "KEEP"
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "drive-example",
+    "event": "t1",
+    "expected_revision": 1,
+    "tick": 1,
+    "input": {
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "SET",
+        "profile": {
+          "A": {
+            "low": {
+              "r": 3,
+              "d": 0
+            },
+            "high": {
+              "r": 3,
+              "d": 0
+            }
+          },
+          "B": {
+            "low": {
+              "r": 0,
+              "d": 0
+            },
+            "high": {
+              "r": 0,
+              "d": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "drive-example",
+    "event": "t2",
+    "expected_revision": 2,
+    "tick": 2,
+    "input": {
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": true,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "KEEP"
+      }
+    }
+  }
+]

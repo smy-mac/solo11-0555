@@ -1,0 +1,493 @@
+[
+  {
+    "action": "create",
+    "scene": "beta",
+    "event": "create",
+    "expected_revision": 0,
+    "input": {
+      "x": {
+        "A": 0,
+        "B": 0,
+        "Z1": 2,
+        "Z2": 4,
+        "M": 1
+      },
+      "h": 1,
+      "j": 2,
+      "capacity": {
+        "Z1": 2,
+        "Z2": 2
+      },
+      "limits": {
+        "Z1": {
+          "low": {
+            "min": 1,
+            "max": 9
+          },
+          "high": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "Z2": {
+          "low": {
+            "min": 1,
+            "max": 9
+          },
+          "high": {
+            "min": 1,
+            "max": 9
+          }
+        }
+      },
+      "W": 8,
+      "k": {
+        "low": 0,
+        "high": 0
+      },
+      "profile": {
+        "A": {
+          "low": {
+            "r": 1,
+            "d": 0
+          },
+          "high": {
+            "r": 1,
+            "d": 0
+          }
+        },
+        "B": {
+          "low": {
+            "r": 0,
+            "d": 0
+          },
+          "high": {
+            "r": 0,
+            "d": 0
+          }
+        }
+      }
+    },
+    "mode": "run",
+    "version": 1,
+    "N": 8
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t0",
+    "expected_revision": 0,
+    "tick": 0,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "SET",
+        "profile": {
+          "A": {
+            "low": {
+              "r": 1,
+              "d": 0
+            },
+            "high": {
+              "r": 1,
+              "d": 0
+            }
+          },
+          "B": {
+            "low": {
+              "r": 1,
+              "d": 0
+            },
+            "high": {
+              "r": 1,
+              "d": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t1",
+    "expected_revision": 1,
+    "tick": 1,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "SET",
+        "profile": {
+          "A": {
+            "low": {
+              "r": 1,
+              "d": 0
+            },
+            "high": {
+              "r": 1,
+              "d": 0
+            }
+          },
+          "B": {
+            "low": {
+              "r": 1,
+              "d": 2
+            },
+            "high": {
+              "r": 1,
+              "d": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t2",
+    "expected_revision": 2,
+    "tick": 2,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "FAIL"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "SET",
+        "profile": {
+          "A": {
+            "low": {
+              "r": 3,
+              "d": 0
+            },
+            "high": {
+              "r": 3,
+              "d": 0
+            }
+          },
+          "B": {
+            "low": {
+              "r": 0,
+              "d": 0
+            },
+            "high": {
+              "r": 0,
+              "d": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t3",
+    "expected_revision": 3,
+    "tick": 3,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": true,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "RETUNE",
+        "candidates": {
+          "idle": {
+            "A": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            },
+            "B": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            }
+          },
+          "nominal": {
+            "A": {
+              "low": {
+                "r": 1,
+                "d": 0
+              },
+              "high": {
+                "r": 1,
+                "d": 0
+              }
+            },
+            "B": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            }
+          },
+          "strong": {
+            "A": {
+              "low": {
+                "r": 2,
+                "d": 0
+              },
+              "high": {
+                "r": 2,
+                "d": 0
+              }
+            },
+            "B": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t4",
+    "expected_revision": 4,
+    "tick": 4,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "KEEP"
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t5",
+    "expected_revision": 5,
+    "tick": 5,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "KEEP"
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t6",
+    "expected_revision": 6,
+    "tick": 6,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "KEEP"
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "beta",
+    "event": "t7",
+    "expected_revision": 7,
+    "tick": 7,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": true,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "RETUNE",
+        "candidates": {
+          "idle": {
+            "A": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            },
+            "B": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            }
+          },
+          "nominal": {
+            "A": {
+              "low": {
+                "r": 1,
+                "d": 0
+              },
+              "high": {
+                "r": 1,
+                "d": 0
+              }
+            },
+            "B": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            }
+          },
+          "strong": {
+            "A": {
+              "low": {
+                "r": 2,
+                "d": 0
+              },
+              "high": {
+                "r": 2,
+                "d": 0
+              }
+            },
+            "B": {
+              "low": {
+                "r": 0,
+                "d": 0
+              },
+              "high": {
+                "r": 0,
+                "d": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

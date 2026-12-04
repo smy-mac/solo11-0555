@@ -1,0 +1,129 @@
+[
+  {
+    "action": "create",
+    "scene": "alpha",
+    "event": "create",
+    "expected_revision": 0,
+    "input": {
+      "x": {
+        "A": 0,
+        "B": 0,
+        "Z1": 2,
+        "Z2": 4,
+        "M": 1
+      },
+      "h": 1,
+      "j": 2,
+      "capacity": {
+        "Z1": 2,
+        "Z2": 2
+      },
+      "limits": {
+        "Z1": {
+          "low": {
+            "min": 1,
+            "max": 9
+          },
+          "high": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "Z2": {
+          "low": {
+            "min": 1,
+            "max": 9
+          },
+          "high": {
+            "min": 1,
+            "max": 9
+          }
+        }
+      },
+      "W": 8,
+      "k": {
+        "low": 0,
+        "high": 0
+      },
+      "profile": {
+        "A": {
+          "low": {
+            "r": 1,
+            "d": 0
+          },
+          "high": {
+            "r": 1,
+            "d": 0
+          }
+        },
+        "B": {
+          "low": {
+            "r": 0,
+            "d": 0
+          },
+          "high": {
+            "r": 0,
+            "d": 0
+          }
+        }
+      }
+    },
+    "mode": "run",
+    "version": 1,
+    "N": 2
+  },
+  {
+    "action": "tick",
+    "scene": "alpha",
+    "event": "t0",
+    "expected_revision": 0,
+    "tick": 0,
+    "input": {
+      "f": 0,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "KEEP"
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "alpha",
+    "event": "t1",
+    "expected_revision": 1,
+    "tick": 1,
+    "input": {
+      "f": 2,
+      "panel": true,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "health": {
+        "A": "KEEP",
+        "B": "KEEP"
+      },
+      "reset": {
+        "A": false,
+        "B": false
+      },
+      "profile_action": {
+        "kind": "KEEP"
+      }
+    }
+  }
+]

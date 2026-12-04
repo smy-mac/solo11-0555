@@ -1,0 +1,256 @@
+[
+  {
+    "action": "create",
+    "scene": "field-example",
+    "event": "create",
+    "expected_revision": 0,
+    "input": {
+      "capacity": {
+        "Z1": 2,
+        "Z2": 2
+      },
+      "limits": {
+        "Z1": {
+          "low": {
+            "min": "1/4",
+            "max": 9
+          },
+          "high": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "Z2": {
+          "low": {
+            "min": "1/4",
+            "max": 9
+          },
+          "high": {
+            "min": 1,
+            "max": 9
+          }
+        }
+      },
+      "W": 8,
+      "k": {
+        "low": "2/3",
+        "high": "2/3"
+      }
+    },
+    "mode": "field",
+    "version": 1,
+    "N": 2
+  },
+  {
+    "action": "tick",
+    "scene": "field-example",
+    "event": "t0",
+    "expected_revision": 0,
+    "tick": 0,
+    "input": {
+      "f": 2,
+      "occupancy": {
+        "Z1": 0,
+        "Z2": 0
+      },
+      "mic": true,
+      "emitted": {
+        "A": {
+          "low": {
+            "a": 1,
+            "d": 0
+          },
+          "high": {
+            "a": 1,
+            "d": 0
+          }
+        },
+        "B": {
+          "low": {
+            "a": 0,
+            "d": 0
+          },
+          "high": {
+            "a": 0,
+            "d": 0
+          }
+        }
+      },
+      "paths": {
+        "origin": "SYNTHETIC",
+        "pairs": {
+          "A": {
+            "Z1": {
+              "direct": {
+                "length": 2,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 4,
+                "status": "OCCLUDED"
+              }
+            },
+            "Z2": {
+              "direct": {
+                "length": 4,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 6,
+                "status": "OCCLUDED"
+              }
+            },
+            "M": {
+              "direct": {
+                "length": 1,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 3,
+                "status": "OCCLUDED"
+              }
+            }
+          },
+          "B": {
+            "Z1": {
+              "direct": {
+                "length": 2,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 4,
+                "status": "OCCLUDED"
+              }
+            },
+            "Z2": {
+              "direct": {
+                "length": 4,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 6,
+                "status": "OCCLUDED"
+              }
+            },
+            "M": {
+              "direct": {
+                "length": 1,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 3,
+                "status": "OCCLUDED"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "field-example",
+    "event": "t1",
+    "expected_revision": 1,
+    "tick": 1,
+    "input": {
+      "f": 0,
+      "occupancy": {
+        "Z1": 2,
+        "Z2": 0
+      },
+      "mic": true,
+      "emitted": {
+        "A": {
+          "low": {
+            "a": 1,
+            "d": 0
+          },
+          "high": {
+            "a": 1,
+            "d": 0
+          }
+        },
+        "B": {
+          "low": {
+            "a": 0,
+            "d": 0
+          },
+          "high": {
+            "a": 0,
+            "d": 0
+          }
+        }
+      },
+      "paths": {
+        "origin": "SYNTHETIC",
+        "pairs": {
+          "A": {
+            "Z1": {
+              "direct": {
+                "length": 2,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 4,
+                "status": "OPEN"
+              }
+            },
+            "Z2": {
+              "direct": {
+                "length": 4,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 6,
+                "status": "OPEN"
+              }
+            },
+            "M": {
+              "direct": {
+                "length": 1,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 3,
+                "status": "OPEN"
+              }
+            }
+          },
+          "B": {
+            "Z1": {
+              "direct": {
+                "length": 2,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 4,
+                "status": "OPEN"
+              }
+            },
+            "Z2": {
+              "direct": {
+                "length": 4,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 6,
+                "status": "OPEN"
+              }
+            },
+            "M": {
+              "direct": {
+                "length": 1,
+                "status": "OPEN"
+              },
+              "reflection": {
+                "length": 3,
+                "status": "OPEN"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

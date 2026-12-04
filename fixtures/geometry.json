@@ -1,0 +1,55 @@
+[
+  {
+    "action": "create",
+    "scene": "geometry-example",
+    "event": "create",
+    "expected_revision": 0,
+    "input": {
+      "x": {
+        "A": 0,
+        "B": 0,
+        "Z1": 2,
+        "Z2": 4,
+        "M": 1
+      },
+      "h": 1,
+      "j": 2
+    },
+    "mode": "geometry",
+    "version": 1,
+    "N": 2
+  },
+  {
+    "action": "tick",
+    "scene": "geometry-example",
+    "event": "t0",
+    "expected_revision": 0,
+    "tick": 0,
+    "input": {
+      "f": 0,
+      "panel": true
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "geometry-example",
+    "event": "t1",
+    "expected_revision": 1,
+    "tick": 1,
+    "input": {
+      "f": 2,
+      "panel": true
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "geometry-example",
+    "event": "invalid",
+    "expected_revision": 1,
+    "tick": 1,
+    "input": {
+      "f": 3,
+      "panel": true
+    }
+  }
+]
