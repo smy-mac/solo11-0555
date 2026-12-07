@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from . import store
+from . import diagnosis, store
 from .input import Problem, dump, identity, integer, load
 
 
@@ -28,6 +28,11 @@ def command(args, db):
         return store.report(db, identity(args.scene), args.revision)
     if args.command == 'audit':
         return store.audit(db, identity(args.scene))
+    if args.command == 'diagnose':
+        with open(args.input, encoding='utf-8') as stream:
+            return diagnosis.process(db, load(stream))
+    if args.command == 'diagnosis':
+        return diagnosis.query(db, identity(args.ticket))
     from .demo import demo
     return demo(db, Path(__file__).resolve().parent.parent / 'fixtures')
 
@@ -35,18 +40,21 @@ def command(args, db):
 def main(argv=None):
     parser = Parser(prog='python -m foldhall')
     commands = parser.add_subparsers(dest='command', required=True, parser_class=Parser)
-    for name in ('init', 'geometry', 'drive', 'field', 'run', 'report', 'audit', 'demo'):
+    for name in ('init', 'geometry', 'drive', 'field', 'run', 'report', 'audit', 'demo',
+                 'diagnose', 'diagnosis'):
         sub = commands.add_parser(name)
         sub.add_argument('--db', required=True)
-        if name in ('geometry', 'drive', 'field', 'run'):
+        if name in ('geometry', 'drive', 'field', 'run', 'diagnose'):
             sub.add_argument('--input', required=True)
         if name in ('report', 'audit'):
             sub.add_argument('--scene', required=True)
+        if name == 'diagnosis':
+            sub.add_argument('--ticket', required=True)
         if name == 'report':
             sub.add_argument('--revision', type=int)
     try:
         args = parser.parse_args(argv)
-        with closing(store.connect(args.db, read_only=args.command in ('report', 'audit'))) as db:
+        with closing(store.connect(args.db, read_only=args.command in ('report', 'audit', 'diagnosis'))) as db:
             result = command(args, db)
         status = 3 if result.get('status') == 'AUDIT_DIFFERENCE' else 0
     except Problem as exc:

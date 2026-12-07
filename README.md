@@ -15,6 +15,17 @@ python3 -B -m unittest discover -s tests -v
 
 `init` 可重复执行。`demo` 在同一数据库重复执行会重用原始回执。`report` 默认读取最新修订，`--revision 0` 查看创建时的输入和期初状态。`audit` 只读打开原库，在独立的内存 SQLite 库重放，首次发现差异时返回表和差异证据。
 
+## 离线诊断单（故障对热锁）
+
+`diagnose` 办理离线台架的试排诊断单，`diagnosis` 查询进度；两者只写独立的 `diag_ticket`、`diag_reading` 表，不触碰普通联合场景的热账和声场历史。冷却、复位、实发沿用 `foldhall/drive.py`，Z1 低带表读数沿用 `foldhall/field.py` 的早达窗与同带相量叠加。诊断只接受该座区的精确低带能量读数；复位回执、实发分录和教员掌握的真实状态都不会成为学员线索。
+
+开单事件为 `action: "issue"`，输入含 `hall`（`x`、`h`、`j`，规则同几何台架）、`curtain`、`panel`、`W`、`ceiling`（Z1 低带能量上限，整数或分数字符串）、2–8 个 `states`、最多六拍的 `moves`、`beats` 和 `principle`（`EARLY` 或 `QUIET`）。每个状态给 `id`、原始原因 `cause`（不同状态允许同一原因）和两台功放的拍首 `Q`、`fault`、`locked`。每拍最多四个动作，动作含 `id`、完整两带 `profile`（健康动作固定 KEEP，不接受额外 health 字段）和逐源 `reset` 布尔。
+
+签发时规划器对当时仍可能的每个状态沿各自经历逐拍推演：复位在该拍冷却之前判定，拍末新锁只影响下一拍。推荐的每一步都须对所有可能状态满足能量上限，并且无论读到哪个可能值，都仍能在拍限内唯一确认原始原因；两种原因若被某操作并入同一功放状态且读数历史相同，该操作即判不可辨别。没有可兑现走法时返回 `NO_FEASIBLE_POLICY` 且不写库。`EARLY` 优先最快确认，`QUIET` 优先最长的开场静音前缀；同一读数历史在两种原则下都给出同一个下一步，回执的 `confirmation` 标明各原因的确认拍与保住的开场静音拍数。
+
+读数事件为 `action: "reading"`，含事件 `event`、`beat`、约定动作 `move` 和精确 `energy`。拍号不符返回 `BEAT_MISMATCH`，动作与策略不符返回 `MOVE_MISMATCH`，该拍不可能出现的能量返回 `READING_IMPOSSIBLE`，单已确认再交读数返回 `TICKET_COMPLETE`；被拒读数不改变拍号和既有读数。同一事件 ID 重发原文返回原回执，异文返回 `EVENT_CONFLICT`。
+
+
 独立操作四种模式时，先取对应夹具中的一条创建事件，再取推进事件。以下命令将事件写入临时目录并从 CLI 提交，可与上述流程共用数据库。
 
 ```sh
