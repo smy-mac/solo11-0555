@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from . import drive, field, geometry, propagation, retune
+from . import drive, field, geometry, propagation, retune, seating
 from .input import Problem, dump, validate
 
 ENTITIES = {
@@ -12,6 +12,7 @@ ENTITIES = {
     'amplifier': ('source',), 'emission': ('source', 'band'), 'candidate': ('candidate_id',),
     'occupancy': (), 'arrival': ('source', 'point', 'kind', 'band'),
     'seat': ('point', 'band'), 'tail': ('band',), 'loop': ('band',), 'gate': (), 'release': (),
+    'seating': ('person',), 'rehearsal': (),
 }
 
 
@@ -56,7 +57,13 @@ def front(db, scene):
 
 def tick(db, scene, revision, mode, config, data):
     result = {}
-    if mode in ('field', 'run'):
+    seating_report = isinstance(data.get('seating'), dict)
+    if seating_report and not isinstance(config.get('seating'), dict):
+        # A seating report needs the creation-time roster and caps.
+        raise Problem('INVALID_INPUT', 'seating report without seating create config')
+    seating_on = mode == 'run' and isinstance(config.get('seating'), dict) and seating_report
+    occupancy = None
+    if mode in ('field', 'run') and not seating_on:
         field.check_occupancy(config, data)
         occupancy = {'area': data['f'], 'counts': data['occupancy']}
         result['occupancy'] = {(): occupancy}
@@ -64,18 +71,23 @@ def tick(db, scene, revision, mode, config, data):
         previous = rows_at(db, scene, revision, 'curtain').get(())
         position, routes = geometry.snapshot(config, data, previous)
         result.update(curtain={(): position}, route=routes)
-        if mode == 'run':
+        if mode == 'run' and occupancy is not None:
             occupancy['area'] = position['area']
+    previous_amps = {}
+    current_profile = None
     if mode in ('drive', 'run'):
-        previous = {key[0]: value for key, value in rows_at(db, scene, revision, 'amplifier').items()}
-        prepared = drive.prepare(previous, data)
-        current = rows_at(db, scene, revision, 'profile')[()]['profile']
+        previous_amps = {key[0]: value for key, value in
+                         rows_at(db, scene, revision, 'amplifier').items()}
+        prepared = drive.prepare(previous_amps, data)
+        current_profile = rows_at(db, scene, revision, 'profile')[()]['profile']
         action = data['profile_action']
-        if mode == 'run':
-            profile, decision, candidates = retune.choose(action, current, prepared, config, occupancy, routes, data['mic'])
+        if mode == 'run' and not seating_on:
+            profile, decision, candidates = retune.choose(
+                action, current_profile, prepared, config, occupancy, routes, data['mic'])
             result['candidate'] = candidates
         else:
-            profile, decision = action.get('profile', current), {'status': action['kind']}
+            # Seating reports only ever carry the instructor's KEEP/SET gear.
+            profile, decision = action.get('profile', current_profile), {'status': action['kind']}
         amplifiers, bands = drive.account(profile, prepared)
         result.update(profile={(): {**decision, 'profile': profile}},
                       amplifier={(source,): row for source, row in amplifiers.items()}, emission=bands)
@@ -83,6 +95,21 @@ def tick(db, scene, revision, mode, config, data):
         routes = propagation.synthetic_routes(data['paths'])
         bands = {(source, band): row for source, values in data['emitted'].items() for band, row in values.items()}
         result.update(route=routes, emission=bands)
+    if seating_on:
+        report = data['seating']
+        ledger = seating.load_ledger(db, scene)
+        current_conditions = {key: data[key] for key in seating.CONDITION_KEYS}
+        plan = seating.plan_segment(config, revision, current_conditions, report,
+                                   ledger, previous_amps, current_profile)
+        occupancy = {'area': position['area'], 'counts': plan['adopted']['counts']}
+        result['occupancy'] = {(): occupancy}
+        measure = field.measure(config, occupancy, routes, bands, data['mic'])
+        result.update(measure)
+        caps = seating.person_caps(config)
+        result['seating'] = seating.current_seating_rows(
+            plan, measure, revision, report, ledger, caps)
+        result['rehearsal'] = {(): plan}
+        return result
     if mode in ('field', 'run'):
         result.update(field.measure(config, occupancy, routes, bands, data['mic']))
     return result
@@ -131,6 +158,8 @@ def process(db, command, event, before_commit=None):
                 receipt[name] = result[name][()]['status']
         if 'profile' in result and 'candidate' in result['profile'][()]:
             receipt['selected'] = result['profile'][()]['candidate']
+        if 'rehearsal' in result:
+            receipt['seating'] = result['rehearsal'][()]['summary']
         db.execute('INSERT INTO event VALUES (?,?,?,?,?)', (scene, eid, revision, request, dump(receipt)))
         for table, rows in result.items():
             placeholders = ','.join('?' for _ in range(3 + len(ENTITIES[table])))
@@ -160,8 +189,16 @@ def report(db, scene, revision=None):
         for table, keys in ENTITIES.items():
             entities[table] = [{**dict(zip(keys, key)), **value}
                                for key, value in rows_at(db, scene, revision, table).items()]
+        seating_view = None
+        if entities['seating']:
+            seating_view = {
+                'assignment': {row['person']: row['zone'] for row in entities['seating']},
+                'people': entities['seating'],
+                'plan': entities['rehearsal'][0] if entities['rehearsal'] else None,
+            }
         return {'scene': scene, 'mode': mode, 'N': N, 'revision': revision,
-                'request': json.loads(row[0]), 'receipt': json.loads(row[1]), 'entities': entities}
+                'request': json.loads(row[0]), 'receipt': json.loads(row[1]),
+                'entities': entities, 'seating': seating_view}
     finally:
         db.rollback()
 

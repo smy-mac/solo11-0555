@@ -1,0 +1,123 @@
+[
+  {
+    "action": "create",
+    "scene": "seating-demo",
+    "event": "create",
+    "expected_revision": 0,
+    "input": {
+      "x": {"A": 0, "B": 2, "Z1": 1, "Z2": 0, "M": 0},
+      "h": 1,
+      "j": 1,
+      "capacity": {"Z1": 1, "Z2": 1},
+      "limits": {
+        "Z1": {"low": {"min": 0, "max": 16}, "high": {"min": 0, "max": 16}},
+        "Z2": {"low": {"min": 0, "max": 16}, "high": {"min": 0, "max": 16}}
+      },
+      "W": 5,
+      "k": {"low": 0, "high": 0},
+      "profile": {
+        "A": {"low": {"r": 1, "d": 0}, "high": {"r": 0, "d": 0}},
+        "B": {"low": {"r": 1, "d": 0}, "high": {"r": 0, "d": 0}}
+      },
+      "seating": {
+        "people": [
+          {"id": "jia", "limit": 8, "name": "甲"},
+          {"id": "yi", "limit": 8, "name": "乙"}
+        ]
+      }
+    },
+    "mode": "run",
+    "version": 1,
+    "N": 5
+  },
+  {
+    "action": "tick",
+    "scene": "seating-demo",
+    "event": "t0",
+    "expected_revision": 0,
+    "tick": 0,
+    "input": {
+      "f": 0,
+      "panel": false,
+      "mic": false,
+      "health": {"A": "KEEP", "B": "KEEP"},
+      "reset": {"A": false, "B": false},
+      "profile_action": {"kind": "KEEP"},
+      "seating": {
+        "present": ["jia", "yi"],
+        "allowed": {"jia": ["Z1", "Z2"], "yi": ["Z1", "Z2"]}
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "seating-demo",
+    "event": "t1",
+    "expected_revision": 1,
+    "tick": 1,
+    "input": {
+      "f": 0,
+      "panel": false,
+      "mic": false,
+      "health": {"A": "KEEP", "B": "KEEP"},
+      "reset": {"A": false, "B": false},
+      "profile_action": {"kind": "KEEP"},
+      "seating": {
+        "present": ["jia", "yi"],
+        "allowed": {"jia": ["Z1", "Z2"], "yi": ["Z1", "Z2"]},
+        "future": [
+          {
+            "present": ["jia", "yi"],
+            "allowed": {"jia": ["Z1"], "yi": ["Z1", "Z2"]},
+            "conditions": {
+              "f": 0,
+              "panel": false,
+              "mic": false,
+              "health": {"A": "KEEP", "B": "KEEP"},
+              "reset": {"A": false, "B": false},
+              "profile_action": {"kind": "KEEP"}
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "seating-demo",
+    "event": "t2",
+    "expected_revision": 2,
+    "tick": 2,
+    "input": {
+      "f": 0,
+      "panel": false,
+      "mic": false,
+      "health": {"A": "KEEP", "B": "KEEP"},
+      "reset": {"A": false, "B": false},
+      "profile_action": {"kind": "KEEP"},
+      "seating": {
+        "present": ["jia", "yi"],
+        "allowed": {"jia": ["Z1"], "yi": ["Z1", "Z2"]}
+      }
+    }
+  },
+  {
+    "action": "tick",
+    "scene": "seating-demo",
+    "event": "t3",
+    "expected_revision": 3,
+    "tick": 3,
+    "input": {
+      "f": 0,
+      "panel": false,
+      "mic": false,
+      "health": {"A": "KEEP", "B": "KEEP"},
+      "reset": {"A": false, "B": false},
+      "profile_action": {"kind": "KEEP"},
+      "seating": {
+        "present": ["jia", "yi"],
+        "allowed": {"jia": ["Z1"], "yi": ["Z1", "Z2"]}
+      }
+    }
+  }
+]

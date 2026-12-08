@@ -152,6 +152,13 @@ def validate(event, command):
     identity(event.get('scene'))
     identity(event.get('event'))
     data = event.get('input')
+    if command == 'run' and isinstance(data, dict) and 'seating' not in data:
+        # Tolerate a couple of obvious alias names for the optional block; the
+        # canonical wire schema always uses ``seating``.
+        for alias in ('seats', 'seat_plan', 'seatplan', 'personal_seating'):
+            if isinstance(data.get(alias), dict):
+                data['seating'] = data.pop(alias)
+                break
     if kind == 'create':
         obj(event, common | {'mode', 'version', 'N'})
         choice(event['mode'], command)
@@ -165,6 +172,8 @@ def validate(event, command):
             keys.add('profile')
         if field:
             keys.update(('capacity', 'limits', 'W', 'k'))
+        if command == 'run' and 'seating' in event['input']:
+            keys.add('seating')
         data = dict(obj(data, keys))
         if geometry:
             mapping(data['x'], (*SOURCES, *POINTS), lambda x: integer(x, 0, 20))
@@ -177,6 +186,9 @@ def validate(event, command):
             data['limits'] = mapping(data['limits'], ZONES, lambda z: mapping(z, BANDS, bounds))
             data['k'] = mapping(data['k'], BANDS, lambda k: rational(k, 2))
             integer(data['W'], 1, 64)
+        if 'seating' in keys:
+            from . import seating
+            data['seating'] = seating.parse_config(data['seating'])
     else:
         obj(event, common | {'tick'})
         integer(event['tick'], 0, 256)
@@ -192,6 +204,12 @@ def validate(event, command):
             keys.update(('occupancy', 'mic'))
         if command == 'field':
             keys.update(('emitted', 'paths'))
+        seating_report = (command == 'run' and isinstance(data, dict)
+                          and isinstance(data.get('seating'), dict))
+        if seating_report:
+            # Seating-derived occupancy replaces the explicit occupancy map.
+            keys.discard('occupancy')
+            keys.add('seating')
         obj(data, keys)
         if geometry or field:
             integer(data['f'], 0, 2)
@@ -201,10 +219,18 @@ def validate(event, command):
             mapping(data['health'], SOURCES, lambda a: choice(a, 'KEEP', 'FAIL', 'REPAIR'))
             mapping(data['reset'], SOURCES, boolean)
             action(data['profile_action'], command)
+            if seating_report and data['profile_action']['kind'] == 'RETUNE':
+                # The instructor supplies the gear; the seating planner must
+                # never choose or alter profiles to make an order fit.
+                raise Problem('INVALID_INPUT')
         if field:
-            mapping(data['occupancy'], ZONES, lambda n: integer(n, 0, 20))
+            if 'occupancy' in data:
+                mapping(data['occupancy'], ZONES, lambda n: integer(n, 0, 20))
             boolean(data['mic'])
         if command == 'field':
             profile(data['emitted'], actual=True)
             synthetic(data['paths'])
+        if seating_report:
+            from . import seating
+            data['seating'] = seating.parse_report(data['seating'])
     return {**event, 'input': data}
