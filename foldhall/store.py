@@ -12,6 +12,7 @@ ENTITIES = {
     'amplifier': ('source',), 'emission': ('source', 'band'), 'candidate': ('candidate_id',),
     'occupancy': (), 'arrival': ('source', 'point', 'kind', 'band'),
     'seat': ('point', 'band'), 'tail': ('band',), 'loop': ('band',), 'gate': (), 'release': (),
+    'pair_entry': ('source', 'entry_id'), 'pair_block': ('block_id',), 'pair_ledger': (),
 }
 
 
@@ -71,7 +72,11 @@ def tick(db, scene, revision, mode, config, data):
         prepared = drive.prepare(previous, data)
         current = rows_at(db, scene, revision, 'profile')[()]['profile']
         action = data['profile_action']
-        if mode == 'run':
+        if mode == 'run' and action.get('kind') == 'JOIN_RETUNE':
+            profile, decision, joint = retune.joint_choose(
+                action, current, prepared, config, occupancy, routes, data['mic'])
+            result.update(joint)
+        elif mode == 'run':
             profile, decision, candidates = retune.choose(action, current, prepared, config, occupancy, routes, data['mic'])
             result['candidate'] = candidates
         else:
@@ -131,6 +136,13 @@ def process(db, command, event, before_commit=None):
                 receipt[name] = result[name][()]['status']
         if 'profile' in result and 'candidate' in result['profile'][()]:
             receipt['selected'] = result['profile'][()]['candidate']
+        if 'pair_ledger' in result:
+            ledger = result['pair_ledger'][()]
+            receipt['pair'] = {'selected': ledger['selected'], 'optimal': ledger['optimal'],
+                               'cells_used': ledger['cells_used'], 'quota': ledger['quota'],
+                               'usable_pairs': ledger['usable_pairs'],
+                               'excluded_pairs': ledger['excluded_pairs'],
+                               'open_pairs': ledger['open_pairs'], 'policy': ledger['policy']}
         db.execute('INSERT INTO event VALUES (?,?,?,?,?)', (scene, eid, revision, request, dump(receipt)))
         for table, rows in result.items():
             placeholders = ','.join('?' for _ in range(3 + len(ENTITIES[table])))

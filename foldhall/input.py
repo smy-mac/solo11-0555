@@ -99,14 +99,36 @@ def profile(value, actual=False):
     return mapping(value, SOURCES, lambda source: mapping(source, BANDS, band))
 
 
+def half_entry(value):
+    def band(item):
+        obj(item, ('r', 'd'))
+        integer(item['r'], 0, 3)
+        integer(item['d'], 0, 8)
+        return item
+
+    return mapping(value, BANDS, band)
+
+
 def action(value, mode):
     require(type(value) is dict)
-    kind = choice(value.get('kind'), 'KEEP', 'SET', *(['RETUNE'] if mode == 'run' else []))
-    if kind == 'KEEP':
+    choice(value.get('kind'), 'KEEP', 'SET', *(['RETUNE', 'JOIN_RETUNE'] if mode == 'run' else []))
+    if value.get('kind') == 'KEEP':
         obj(value, ('kind',))
-    elif kind == 'SET':
+    elif value.get('kind') == 'SET':
         obj(value, ('kind', 'profile'))
         profile(value['profile'])
+    elif value.get('kind') == 'JOIN_RETUNE':
+        obj(value, ('kind', 'books', 'quota', 'allow_unproven', 'policy'))
+        books = value['books']
+        obj(books, SOURCES)
+        for source in SOURCES:
+            require(type(books[source]) is dict and 1 <= len(books[source]) <= 128)
+            for key, entry in books[source].items():
+                identity(key)
+                half_entry(entry)
+        integer(value['quota'], 0, 100000)
+        boolean(value['allow_unproven'])
+        choice(value['policy'], 'POWER_FIRST', 'COVERAGE_FIRST')
     else:
         obj(value, ('kind', 'candidates'))
         candidates = value['candidates']

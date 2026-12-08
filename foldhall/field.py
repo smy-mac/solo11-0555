@@ -31,6 +31,8 @@ def measure(config, occupancy, routes, bands, requested):
         if not tails[band,]['pass']:
             failures.append(f'TAIL:{band}')
     loop, gate = mic.gate(sums, config['k'], requested)
+    for band in BANDS:
+        loop[band,]['vector'] = sums['M', band]
     failures.extend(f'LOOP:{band}' for band in BANDS if not loop[band,]['stable'])
     return {'arrival': arrivals, 'seat': seats, 'tail': tails,
             'loop': loop, 'gate': {(): gate},

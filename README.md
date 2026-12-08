@@ -42,7 +42,7 @@ done
 
 - `x` 按 `A`、`B`、`Z1`、`Z2`、`M` 分键，值为 0–20 教学米。板距 `h` 为 1–4 米，`j` 为 1 或 2。帘档 `f` 为 0–2，`panel` 为布尔值。
 - 档 `profile` 按源、再按 `low`、`high` 分键，叶为 `{"r":1,"d":0}`，请求 `r` 为 0–3 AU，延时 `d` 为 0–8 ms。`emitted` 同构，叶用 `a` 替代 `r`，取 0–2 AU。`health` 按源给 `KEEP`、`FAIL` 或 `REPAIR`，`reset` 按源给布尔值。
-- `profile_action` 对象含 `kind`。`KEEP` 无附加字段，`SET` 附 `profile`，`RETUNE` 附 `candidates`，其键是 1–16 个不同候选的 ID，值是完整档。
+- `profile_action` 对象含 `kind`。`KEEP` 无附加字段，`SET` 附 `profile`，`RETUNE` 附 `candidates`，其键是 1–16 个不同候选的 ID，值是完整档。`JOIN_RETUNE` 附 `books`、`quota`、`allow_unproven`、`policy`：`books` 按源 `A`、`B` 分键，每本是 1–128 个带 ID 的半档项（叶仍为 `{"r","d"}`），候选完整档由两册各取一项拼成；`quota` 为本拍声场试算额度（0–100000 格），`policy` 取 `POWER_FIRST` 或 `COVERAGE_FIRST`。
 - `capacity` 与 `occupancy` 按座区分键，容量 0–20 人，实际占座受各区容量约束。`limits` 按座区、再按带分键，叶为 `min`、`max`，范围 0–100 AU²、闭区间。`W` 为 1–64 ms。`k` 按带分键，范围 0–2。`mic` 为布尔值。
 - `paths` 含 `origin: "SYNTHETIC"` 和 `pairs`。`pairs` 按源、再按接收点分键，每对含 `direct` 和 `reflection`，两者均有 `length`、`status`。直达 `OPEN` 且程长 0–20 米，反射比直达多 2、4、6 或 8 米，状态为 `OPEN`、`PANEL_OFF` 或 `OCCLUDED`。每个种类的振幅系数固定为 1 或 1/2。
 - 门限与增益接受整数或 `分子/正分母` 字符串，分子绝对值与分母最大均为 1000。输出分数化简为整数或最简分数字符串。输入拒绝浮点、重复键、额外字段、缺失字段，以及用于代替整数的布尔值。
@@ -56,6 +56,16 @@ done
 5. `A=(帘面积的平方米数+占座人数)/2`。`tail` 保存 `T0=1`、`T1=1/(1+A)`、`T2=T1/(1+A)`，通过条件为 `T2≤1/4`。`loop` 使用话筒全部开放路径计算 `L²=k²·|V_M|²`，两带均小于 1 才稳定。`gate` 输出 `OFF`、`ON` 或 `BLOCKED`。`release` 要求座区四带判定、尾音及环路全部通过才为 `READY`，否则为 `DEGRADED` 并列全失败项。
 
 各分录通过场景及修订关联事件及同拍证据。空列表表示该修订没有此类事实，数值 `0` 表示实际记录为零。达到 N 拍后冻结历史。普通业务拒绝（例如热复位拒绝或整定无解）仍提交该拍，输入或并发版本错误不推进。
+
+## 两册联合整定（JOIN_RETUNE）
+
+联合整定把 A、B 两本半档册预先拼成整厅候选。档项各自的驱动试算（故障、复位、削波、新热锁）和与档无关的公共条件（尾音、话筒请求口径）先免费算好，记入 `pair_entry`；只有跨源声场核结算消耗额度。
+
+- 档项按其冻结的单源声场向量（座区与话筒、逐带）归为叶组。一次块结算把两个叶组（或合并后的有界组）的向量集逐项相加，取能量与环路 `L²` 的精确上下界，对照各座区门槛和环路稳定性给出 `USABLE`、`EXCLUDED` 或 `OPEN`。一格额度核一块，块可覆盖任意多对；证据写入 `pair_block`，含可由该拍输入和单源结果复算的 `basis`。分组证明不足时留 `OPEN`，不臆断。
+- `POWER_FIRST` 按块内最便宜对的实发功率排序，逐块花格；首次签出可用块即停，因排序更前的块均已判定，可同时证实全册最优。`COVERAGE_FIRST` 先在保持可判定的前提下贪心合并同侧叶组，再按覆盖对数从大到小核块，优先签出更大一块可用范围。
+- `pair_ledger` 汇总 `usable_pairs`、`excluded_pairs`、`open_pairs`、`cells_used` 与 `optimal`，大档册按组记账，不展开每一对。采用项在全部已证实可用对中按实发总功率、再按 A、B 档项 ID 排序。
+- 仍有排序更靠前的对未核时，不写成全册最优；`allow_unproven` 为真才允许先采用已核实的可用档，否则以 `QUOTA_EXHAUSTED` 退回。确证无可用档退回 `NO_FEASIBLE_PAIR`。两种退回都不推进修订、不落任何账，重试原事件会重新完整办理；已提交事件用原 ID 和异文重试返回 `EVENT_CONFLICT`，完全同文则取回原回执。只有被采用的档进入正式 `emission`、`amplifier` 热账和 `profile`。
+
 
 ## 实测夹具
 
